@@ -1,0 +1,3 @@
+// This should be the MySQL connector JAR file
+// If it's not there, download it from https://dev.mysql.com/downloads/connector/j/
+// and place it in this directory

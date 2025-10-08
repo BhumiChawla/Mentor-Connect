@@ -1,0 +1,168 @@
+package com.mentorconnect.utils;
+
+import java.sql.Driver;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.Enumeration;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import javax.servlet.ServletContextEvent;
+import javax.servlet.ServletContextListener;
+import javax.servlet.annotation.WebListener;
+
+import com.mysql.cj.jdbc.AbandonedConnectionCleanupThread;
+
+/**
+ * Enhanced listener that addresses the MySQL abandoned connection cleanup thread issue
+ * using multiple approaches to ensure the thread is disabled and properly cleaned up.
+ * This version is compatible with MySQL Connector Java 8.0.27/8.0.28.
+ */
+@WebListener
+public class MySQLCleanupListener implements ServletContextListener {
+    
+    private static final Logger logger = Logger.getLogger(MySQLCleanupListener.class.getName());
+    
+    @Override
+    public void contextInitialized(ServletContextEvent sce) {
+        logger.info("Initializing MySQL cleanup listener");
+        
+        // Set system properties to disable the abandoned connection cleanup thread
+        // These should be set before any connections are made
+        System.setProperty("com.mysql.cj.disableAbandonedConnectionCleanup", "true");
+        System.setProperty("com.mysql.jdbc.disableAbandonedConnectionCleanup", "true"); // For older drivers
+        
+        // Also add the property to the JDBC URL params (handled in DBUtil.java)
+        logger.info("MySQL cleanup prevention initialized");
+        
+        // Try to shut down any existing thread that might already be running
+        try {
+            if (AbandonedConnectionCleanupThread.isAlive()) {
+                AbandonedConnectionCleanupThread.uncheckedShutdown();
+                logger.info("Shut down existing MySQL abandoned connection cleanup thread");
+            }
+        } catch (Throwable t) {
+            logger.log(Level.WARNING, "Could not shut down existing cleanup thread", t);
+        }
+        
+        // Register a shutdown hook as a backup cleanup mechanism
+        Runtime.getRuntime().addShutdownHook(new Thread("mysql-shutdown-hook") {
+            @Override
+            public void run() {
+                try {
+                    if (AbandonedConnectionCleanupThread.isAlive()) {
+                        AbandonedConnectionCleanupThread.uncheckedShutdown();
+                        logger.info("Shutdown hook stopped MySQL cleanup thread");
+                    }
+                } catch (Throwable t) {
+                    logger.log(Level.WARNING, "Error in shutdown hook cleanup", t);
+                }
+            }
+        });
+    }
+
+    @Override
+    public void contextDestroyed(ServletContextEvent sce) {
+        logger.info("Cleaning up MySQL resources on context destruction");
+        
+        // First, reset the DBUtil's DataSource reference
+        try {
+            DBUtil.resetDataSource();
+            logger.info("Successfully reset DBUtil DataSource reference");
+        } catch (Throwable t) {
+            logger.log(Level.WARNING, "Error resetting DBUtil DataSource", t);
+        }
+        
+        // Try to shut down the cleanup thread using the official API methods
+        boolean threadStopped = false;
+        
+        // Method 1: checkedShutdown
+        try {
+            AbandonedConnectionCleanupThread.checkedShutdown();
+            logger.info("Successfully shut down MySQL cleanup thread via checkedShutdown");
+            threadStopped = true;
+        } catch (Throwable t) {
+            logger.log(Level.WARNING, "Error during checkedShutdown, will try alternative approaches", t);
+        }
+        
+        // Method 2: uncheckedShutdown (if Method 1 failed)
+        if (!threadStopped) {
+            try {
+                AbandonedConnectionCleanupThread.uncheckedShutdown();
+                logger.info("Successfully shut down MySQL cleanup thread via uncheckedShutdown");
+                threadStopped = true;
+            } catch (Throwable t) {
+                logger.log(Level.WARNING, "Error during uncheckedShutdown", t);
+            }
+        }
+        
+        // Method 3: Check if thread is still alive and try one more time
+        try {
+            if (AbandonedConnectionCleanupThread.isAlive()) {
+                logger.warning("MySQL cleanup thread is still alive after shutdown attempts");
+                
+                // Try forcibly shutting down the thread
+                try {
+                    AbandonedConnectionCleanupThread.uncheckedShutdown();
+                    logger.info("Last-resort shutdown attempt complete");
+                } catch (Throwable t) {
+                    logger.log(Level.WARNING, "Final attempt to shut down MySQL thread failed", t);
+                }
+            } else {
+                logger.info("Verified MySQL cleanup thread is not running");
+            }
+        } catch (Throwable t) {
+            logger.log(Level.WARNING, "Error checking if MySQL cleanup thread is alive", t);
+        }
+        
+        // Method 4: Try to find and interrupt MySQL-related threads directly
+        try {
+            Thread[] threads = new Thread[Thread.activeCount() * 2];
+            int count = Thread.enumerate(threads);
+            
+            for (int i = 0; i < count; i++) {
+                Thread thread = threads[i];
+                if (thread != null && thread.getName() != null) {
+                    String threadName = thread.getName().toLowerCase();
+                    if (threadName.contains("mysql") || 
+                        threadName.contains("cleanup") || 
+                        threadName.contains("abandoned")) {
+                        
+                        final String name = thread.getName(); // For lambda
+                        logger.info(() -> "Found suspicious thread: " + name);
+                        
+                        try {
+                            thread.interrupt();
+                            logger.info(() -> "Interrupted thread: " + name);
+                        } catch (SecurityException se) {
+                            logger.warning("Could not interrupt thread due to security restrictions");
+                        }
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            logger.log(Level.WARNING, "Error when trying to manually interrupt MySQL threads", t);
+        }
+
+        // Finally, deregister all JDBC drivers loaded by this webapp's classloader
+        logger.info("Deregistering JDBC drivers");
+        
+        ClassLoader cl = Thread.currentThread().getContextClassLoader();
+        Enumeration<Driver> drivers = DriverManager.getDrivers();
+        
+        while (drivers.hasMoreElements()) {
+            Driver driver = drivers.nextElement();
+            
+            // Only deregister drivers that were loaded by this webapp's classloader
+            if (driver != null && driver.getClass().getClassLoader() == cl) {
+                try {
+                    String driverName = driver.toString(); // For lambda
+                    logger.info(() -> "Deregistering JDBC driver: " + driverName);
+                    DriverManager.deregisterDriver(driver);
+                } catch (SQLException e) {
+                    logger.log(Level.WARNING, "Error deregistering JDBC driver", e);
+                }
+            }
+        }
+    }
+}

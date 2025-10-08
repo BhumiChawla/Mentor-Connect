@@ -1,0 +1,635 @@
+/* Educational color scheme */
+:root {
+    --primary-color: #2196f3;
+    --secondary-color: #1976d2;
+    --background-color: #f5f5f5;
+    --text-color: #333;
+    --error-color: #f44336;
+    --success-color: #4caf50;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    line-height: 1.6;
+    color: var(--text-color);
+    background-color: var(--background-color);
+}
+
+/* Navbar styles */
+.navbar {
+    background-color: var(--primary-color);
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    position: relative;
+}
+
+.logo-space {
+    color: white;
+    font-size: 1.5rem;
+    font-weight: bold;
+    width: 200px;
+}
+
+.nav-links {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    transition: background-color 0.3s;
+}
+
+.nav-links a:hover {
+    background-color: var(--secondary-color);
+}
+
+.nav-links a.active {
+    background-color: var(--secondary-color);
+}
+
+/* Search and Sort functionality - Enhanced for Mentor Search Page */
+.search-and-sort {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 20px;
+    gap: 20px;
+}
+
+.search-container {
+    flex: 1;
+    max-width: 600px;
+    position: relative;
+}
+
+.search-wrapper {
+    display: flex;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.search-type {
+    position: relative;
+    background: #f5f5f5;
+    border-right: 1px solid #eee;
+}
+
+.search-type select {
+    appearance: none;
+    padding: 12px 36px 12px 16px;
+    font-size: 14px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    outline: none;
+}
+
+.search-type::after {
+    content: '';
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 5px solid #666;
+    pointer-events: none;
+}
+
+.search-box {
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+
+.search-input {
+    flex: 1;
+    padding: 12px 16px;
+    border: none;
+    font-size: 14px;
+    outline: none;
+    width: 100%;
+    min-width: 200px;
+}
+
+.search-button {
+    padding: 12px 20px;
+    background: transparent;
+    border: none;
+    color: #666;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.search-button:hover {
+    color: var(--primary-color);
+}
+
+.search-results {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border-radius: 8px;
+    margin-top: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    z-index: 1000;
+    max-height: 400px;
+    overflow-y: auto;
+    display: none;
+    border: 1px solid #eee;
+}
+
+.search-results.active {
+    display: block;
+}
+
+.search-result-item {
+    padding: 12px 16px;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+    transition: background-color 0.2s;
+}
+
+.search-result-item:last-child {
+    border-bottom: none;
+}
+
+.search-result-item:hover {
+    background-color: #f8f9fa;
+}
+
+.search-result-item .name {
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.search-result-item .skills {
+    font-size: 12px;
+    color: #666;
+}
+    color: #333;
+    cursor: pointer;
+    outline: none;
+    min-width: 90px;
+    font-weight: 500;
+}
+
+.divider {
+    width: 3px;
+    height: 24px;
+    background-color: #ddd;
+    margin: 0 8px;
+}
+
+.search-bar {
+    flex: 1;
+    padding: 10px 12px;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    min-width: 200px;
+}
+
+.search-button {
+    background-color: transparent;
+    color: #666;
+    border: none;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.search-button:hover {
+    color: var(--primary-color);
+}
+
+/* Sorting options - Enhanced for Mentor Search Page */
+.sort-wrapper {
+    position: relative;
+    width: 100%;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: flex-end;
+    background-color: var(--background-color);
+}
+
+.sort-container {
+    position: relative;
+    z-index: 1;
+}
+
+.sort-dropdown {
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background-color: white;
+    font-size: 14px;
+    color: #333;
+    cursor: pointer;
+    outline: none;
+    min-width: 180px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.sort-dropdown:hover {
+    border-color: var(--primary-color);
+}
+
+.sort-dropdown:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 2px 8px rgba(33, 150, 243, 0.2);
+}
+
+.sort-dropdown optgroup {
+    font-weight: bold;
+    padding: 5px 0;
+}
+
+.sort-dropdown option {
+    padding: 8px;
+    font-weight: normal;
+}
+
+/* Mentors grid styles - Enhanced for Mentor Search Page */
+.mentors-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 24px;
+    padding: 20px 2vw;
+    max-width: 100vw;
+    margin: 0 auto;
+}
+
+.mentor-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 400px;
+    overflow: hidden;
+}
+
+.mentor-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+}
+
+.mentor-image {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 10px;
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+.mentor-image img {
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.mentor-card:hover .mentor-image img {
+    transform: scale(1.05);
+}
+
+.mentor-card h3 {
+    color: #333;
+    margin: 15px 0 5px;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+/* No mentors message styling */
+.no-mentors-message {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 50px;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    margin: 20px auto;
+    max-width: 600px;
+}
+
+.no-mentors-message h3 {
+    color: #333;
+    margin-bottom: 15px;
+    font-size: 1.5rem;
+}
+
+.no-mentors-message p {
+    color: #666;
+    font-size: 1.1rem;
+}
+
+.education {
+    font-size: 0.9rem;
+    color: #555;
+    margin: 5px 0 10px;    font-style: italic;
+}
+
+.skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin: 15px 0;
+}
+
+.skills span {
+    background: #f0f7ff;
+    padding: 5px 12px;
+    border-radius: 15px;
+    font-size: 0.85em;
+    color: var(--primary-color);
+    border: 1px solid #e0eeff;
+    font-weight: 500;
+}
+
+.view-bio-btn {
+    margin-top: auto;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+}
+
+.view-bio-btn a {
+    display: block;
+    padding: 10px 20px;
+    background-color: var(--primary-color);
+    color: white;
+    text-decoration: none;
+    border-radius: 25px;
+    font-weight: 500;
+    transition: background-color 0.3s ease;
+    width: 100%;
+}
+
+.view-bio-btn a:hover {
+    background-color: var(--secondary-color);
+}
+
+.rating {
+    margin: 10px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.stars {
+    color: #ffd700;
+    font-size: 1.2em;
+    letter-spacing: 2px;
+}
+
+.rating-count {
+    color: #666;
+    font-size: 0.9em;
+}
+
+/* Profile dropdown styles */
+.user-profile {
+    width: 200px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.user-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-direction: row;
+}
+
+.profile-icon-wrapper {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fff;
+    position: relative;
+    cursor: pointer;
+}
+
+.profile-icon-wrapper:hover .dropdown-profile {
+    display: block;
+}
+
+.dropdown-profile {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: -10px;
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    display: none;
+    min-width: 300px;
+    z-index: 1000;
+}
+
+.profile-card {
+    width: 100%;
+    padding: 20px;
+}
+
+.profile-picture {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin: 0 auto 15px;
+    border: 3px solid var(--primary-color);
+}
+
+.profile-picture img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-name {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text-color);
+    text-align: center; 
+    margin-bottom: 15px;
+}
+
+.profile-info {
+    margin-top: 15px;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 18px;
+    color: #666;
+    text-align: left; 
+}
+
+.profile-info p {
+    display: flex; 
+    align-items: center; 
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eee;
+    color: var(--text-color);
+    font-size: 0.9rem;
+}
+
+.profile-info p i {
+    color: var(--primary-color);
+    width: 20px;
+    text-align: center;
+}
+
+.button-container {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.logout-profile {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    width: 100%;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.logout-profile:hover {
+    background-color: var(--secondary-color);
+}
+
+/* No results message */
+.no-results {
+    text-align: center;
+    padding: 40px;
+    width: 100%;
+    grid-column: 1 / -1;
+}
+
+.no-results h3 {
+    font-size: 1.5rem;
+    color: #666;
+    margin-bottom: 15px;
+}
+
+.no-results p {
+    color: #888;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+/* Loading animation */
+.loading-spinner {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    height: 100px;
+    width: 100%;
+    grid-column: 1 / -1;
+}
+
+.spinner {
+    border: 4px solid #f3f3f3;
+    border-radius: 50%;
+    border-top: 4px solid var(--primary-color);
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Responsive adjustments for mentor search page */
+@media (max-width: 768px) {
+    .mentors-grid {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 16px;
+        padding: 10px 1vw;
+    }
+    
+    .search-input-wrapper {
+        width: 100%;
+    }
+    
+    .sort-wrapper {
+        padding: 10px 15px;
+    }
+    
+    .nav-links {
+        position: relative;
+        left: 0;
+        transform: none;
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding-bottom: 5px;
+    }
+}
+
+@media (max-width: 480px) {
+    .mentors-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .mentor-image img {
+        height: 200px;
+    }
+    
+    .search-type-dropdown {
+        min-width: 70px;
+    }
+}

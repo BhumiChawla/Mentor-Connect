@@ -1,0 +1,156 @@
+package com.mentorconnect.controllers;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
+import javax.servlet.http.Part;
+
+import com.mentorconnect.dao.MentorDAO;
+import com.mentorconnect.dao.MentorDataDAO;
+import com.mentorconnect.models.Mentor;
+import com.mentorconnect.models.MentorData;
+import com.mentorconnect.models.User;
+
+@javax.servlet.annotation.MultipartConfig(
+    fileSizeThreshold = 1024 * 1024, // 1 MB
+    maxFileSize = 1024 * 1024 * 10,  // 10 MB
+    maxRequestSize = 1024 * 1024 * 50 // 50 MB
+)
+public class MentorServlet extends HttpServlet {
+    private MentorDAO mentorDAO;
+    private MentorDataDAO mentorDataDAO;
+    private static final Logger logger = Logger.getLogger(MentorServlet.class.getName());
+
+    @Override
+    public void init() throws ServletException {
+        mentorDAO = new MentorDAO();
+        mentorDataDAO = new MentorDataDAO();
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        String path = request.getServletPath();
+        
+        if ("/mentors".equals(path)) {
+            // Get approved mentors from mentorData table
+            List<MentorData> mentorDataList = mentorDataDAO.getAllApprovedMentors();
+            request.setAttribute("mentors", mentorDataList);
+            request.getRequestDispatcher("/jsp/mentors.jsp").forward(request, response);
+        } else if ("/mentor/enroll".equals(path)) {
+            request.getRequestDispatcher("/jsp/mentor-enroll.jsp").forward(request, response);
+        } else {
+            response.getWriter().println("Mentor Servlet is working");
+        }
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        String path = request.getServletPath();
+        
+        if ("/mentor/enroll".equals(path)) {
+            try {
+                logger.info("Processing mentor enrollment form submission");
+                
+                // Get form fields
+                String name = request.getParameter("mentorName");
+                String email = request.getParameter("mentorEmail");
+                String expertise = request.getParameter("expertise");
+                String bio = request.getParameter("bio");
+                int yearsExperience = 0;
+                
+                try {
+                    String yearsStr = request.getParameter("yearsExperience");
+                    if (yearsStr != null && !yearsStr.isEmpty()) {
+                        yearsExperience = Integer.parseInt(yearsStr);
+                    }
+                } catch (NumberFormatException e) {
+                    logger.warning("Invalid years of experience value: " + request.getParameter("yearsExperience"));
+                }
+                
+                String education = request.getParameter("education");
+                
+                logger.info("Enrollment data received: name=" + name + ", email=" + email + ", expertise=" + expertise);
+                
+                // Get user from session
+                HttpSession session = request.getSession();
+                User currentUser = (User) session.getAttribute("user");
+                
+                if (currentUser == null) {
+                    request.setAttribute("error", "You must be logged in to enroll as a mentor.");
+                    request.getRequestDispatcher("/jsp/login.jsp").forward(request, response);
+                    return;
+                }
+                
+                // Handle file upload
+                String imageFileName = "default-profile.jpg";
+                try {
+                    Part filePart = request.getPart("mentorImage");
+                    if (filePart != null && filePart.getSize() > 0) {
+                        String originalFileName = filePart.getSubmittedFileName();
+                        if (originalFileName != null && !originalFileName.isEmpty()) {
+                            // Generate a unique filename to prevent conflicts
+                            imageFileName = System.currentTimeMillis() + "_" + originalFileName;
+                            
+                            // Get the server's upload directory path
+                            String uploadDir = request.getServletContext().getRealPath("/resources/Images/");
+                            String filePath = uploadDir + imageFileName;
+                            
+                            // Save the file
+                            filePart.write(filePath);
+                            logger.info("File uploaded successfully to: " + filePath);
+                        }
+                    }
+                } catch (Exception e) {
+                    logger.log(Level.WARNING, "Failed to process file upload, using default image", e);
+                }
+                
+                // Create MentorData object
+                MentorData mentorData = new MentorData(currentUser.getId(), name, email, imageFileName, expertise);
+                mentorData.setBio(bio);
+                mentorData.setYearsExperience(yearsExperience);
+                mentorData.setEducation(education);
+                
+                // Save to mentor_data table
+                boolean success = mentorDataDAO.saveMentorData(mentorData);
+                
+                // For backward compatibility, also save to original mentors table
+                Mentor mentor = new Mentor();
+                mentor.setName(name);
+                mentor.setEmail(email);
+                mentor.setImageUrl(imageFileName);
+                
+                if (expertise != null && !expertise.isEmpty()) {
+                    mentor.setSkills(expertise.split(","));
+                } else {
+                    mentor.setSkills(new String[]{"General Mentoring"});
+                }
+                
+                mentorDAO.enrollMentor(mentor);
+                
+                if (success) {
+                    // Redirect to home page on success 
+                    response.sendRedirect(request.getContextPath() + "/home");
+                } else {
+                    // Handle error
+                    request.setAttribute("error", "Failed to enroll as mentor. Please try again.");
+                    request.getRequestDispatcher("/jsp/mentor-enroll.jsp").forward(request, response);
+                }
+            } catch (Exception e) {
+                logger.log(Level.SEVERE, "Error processing mentor enrollment", e);
+                e.printStackTrace();
+                // Set error message and forward back to form
+                request.setAttribute("error", "An error occurred: " + e.getMessage());
+                request.getRequestDispatcher("/jsp/mentor-enroll.jsp").forward(request, response);
+            }
+        }
+    }
+}
